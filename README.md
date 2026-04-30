@@ -8,28 +8,6 @@ Hands-on pfSense firewall deployment on legacy enterprise hardware with real-wor
 
 ## 📌 Introduction
 
-## 🖥️ Lab Setup
-
-## ⚙️ Installation Process
-
-## ⚠️ Problems Faced
-
-## 🔧 Troubleshooting & Fixes
-
-## 📸 Hardware Workaround
-
-## 🎥 Demo Video
-
-## ✅ Final Outcome
-
-## 📚 Key Learnings
-
-## 🧠 Skills Gained
-
-
-
-## 📌 Introduction
-
 I started this project to gain hands-on experience with pfSense firewall on real hardware instead of using a virtual machine. I wanted to understand how firewall deployment actually works in a real-world scenario, especially on older enterprise servers.
 
 The goal was to take available legacy hardware and convert it into a working firewall for my lab environment. During this process, I faced multiple hardware and network-related challenges, which helped me understand troubleshooting in a practical way.
@@ -97,24 +75,28 @@ While checking the server internally, I noticed a USB port directly on the mothe
 
 With this workaround, the system was able to detect storage and the installation completed successfully.
 
-<!--
+## ⚠️ Challenges & Solutions
 
-## ⚠️ Problems Faced
-
-During this project, I encountered multiple issues at both hardware and configuration levels.
+During this project, I encountered multiple issues at both hardware and configuration levels. Each problem required careful analysis and a practical approach to resolve.
 
 ---
 
 ### 🔹 1. DB / Session Failure Issue (IBM Server)
 
-- The system dropped into a debugger (DB) state during boot  
+- The system dropped into a debugger (`DB>`) state during boot  
 - Console showed repeated session/login failures  
+- System was not stable enough to proceed with setup  
 
 **Cause:**  
-This was caused by a faulty USB-to-SATA adapter cable.
+After investigation, I found that the issue was caused by a faulty USB-to-SATA adapter cable being used for booting.
 
-**Impact:**  
-System became unstable and unusable for proper setup.
+**Solution:**  
+- Replaced the faulty USB-to-SATA cable with a working one  
+
+**Result:**  
+- System boot became stable  
+- DB/session errors were resolved  
+- Installation process could proceed normally  
 
 ---
 
@@ -125,10 +107,22 @@ System became unstable and unusable for proper setup.
 - Console output appeared broken and unreadable  
 
 **Observation:**  
-Despite this error, the pfSense WebGUI was still accessible from the laptop.
+Even with this error, the pfSense WebGUI was accessible from the laptop, which made debugging confusing because the system was partially functional.
 
 **Cause:**  
-Likely due to hardware compatibility issues between older IBM server firmware and pfSense (FreeBSD).
+This was likely due to hardware compatibility issues between the older IBM server firmware and pfSense (FreeBSD), especially related to PCI resource allocation.
+
+**Solution:**  
+- Tried multiple BIOS-level adjustments (disabling unused devices, changing boot settings)  
+- Tested different approaches, but issue persisted  
+
+**Final Decision:**  
+- Concluded that the issue was hardware-related and not easily fixable  
+- Decided to shift the setup to HP ProLiant server  
+
+**Result:**  
+- Avoided wasting more time on unsupported hardware  
+- Moved to a more stable environment  
 
 ---
 
@@ -138,254 +132,97 @@ Likely due to hardware compatibility issues between older IBM server firmware an
 - Internal SAS HDD was not recognized  
 
 **Cause:**  
-The SAS HDD was physically damaged and not connecting properly.
+The SAS HDD was physically damaged and not connecting properly, which prevented the system from detecting any storage device.
+
+**Solution:**  
+- Opened the server chassis for inspection  
+- Found an internal USB port on the motherboard  
+- Connected an external HDD to this internal USB port  
+- Used it as the installation disk  
+
+**Result:**  
+- System successfully detected the external HDD  
+- Installation process continued without replacing hardware  
 
 ---
 
 ### 🔹 4. Network Interface Confusion
 
-- Multiple Ethernet ports (igb0, igb1, etc.)  
-- Difficult to identify which port corresponds to LAN or WAN  
+- Server had multiple Ethernet interfaces (igb0, igb1, etc.)  
+- It was difficult to identify which physical port corresponded to LAN or WAN  
 
 **Impact:**  
-Incorrect interface assignment caused network issues.
+Incorrect interface assignment caused network connectivity issues.
+
+**Solution:**  
+- Used plug/unplug method to identify active interfaces  
+- Monitored interface status (UP/DOWN) on console  
+- Ignored iLO port (not used by OS for networking)  
+
+**Result:**  
+- Correct LAN and WAN interfaces were identified  
+- Network configuration became stable  
 
 ---
 
 ### 🔹 5. DHCP Not Assigning IP
 
-- Client system received 169.x.x.x (APIPA address)  
+- Client system received a 169.x.x.x (APIPA) IP address  
+- This indicated that DHCP was not working properly  
 
 **Cause:**  
-DHCP was not properly configured or bound to the correct interface.
+DHCP server was either not enabled or bound to the wrong interface due to earlier interface misconfiguration.
+
+**Solution:**  
+- Verified DHCP configuration in pfSense  
+- Reassigned correct LAN interface  
+- Enabled DHCP service on correct interface  
+
+**Result:**  
+- Client system received proper IP address (192.168.1.x)  
+- Network communication started working correctly  
 
 ---
 
 ### 🔹 6. WebGUI Not Loading
 
-- Able to ping pfSense LAN IP  
-- But login page was not opening in browser  
+- Able to ping pfSense LAN IP successfully  
+- However, WebGUI login page was not loading in browser  
 
 **Observation:**  
-Network connectivity was working, but service was not accessible.
+Network connectivity was working, but the service was not accessible, which made troubleshooting confusing.
+
+At this point, I suspected a deeper configuration issue and avoided restarting the system initially.
+
+**Solution:**  
+- Restarted the pfSense system  
+- Ran `ipconfig /release` and `ipconfig /renew` on the client machine  
+
+**Result:**  
+- WebGUI became accessible  
+- System started working as expected  
 
 ---
 
 ### 🔹 7. USB Boot Instability
 
 - System sometimes dropped into debugger (`DB>`) during boot  
+- Boot process was inconsistent  
 
 **Cause:**  
-Faulty USB-to-SATA cable and unstable external storage setup.
-
----
-
-## 🔧 Troubleshooting & Fixes
-
-To resolve the issues encountered during the setup, I performed multiple troubleshooting steps across hardware and network configuration.
-
----
-
-### 🔹 Fixing DB / Session Failure Issue
-
-- Identified that the system instability was caused by a faulty USB-to-SATA adapter cable  
-- Replaced the cable with a working one  
-
-**Result:**  
-System boot became stable and DB/session errors were resolved.
-
----
-
-### 🔹 Handling PCI Memory Allocation Error
-
-- Investigated BIOS settings and tried multiple configuration changes  
-- Disabled unused devices and tested different boot options  
-
-**Observation:**  
-Issue persisted despite multiple attempts.
-
-**Conclusion:**  
-Problem was due to hardware compatibility limitations of the IBM server with pfSense (FreeBSD).  
-Decision was made to move the setup to a different server.
-
----
-
-### 🔹 Resolving Storage Issue (HP Server)
-
-- Opened the server to inspect hardware  
-- Found internal SAS HDD was damaged  
-- Used internal motherboard USB port as an alternative  
-
-**Fix:**  
-- Connected external HDD via internal USB port  
-- Used it as installation disk  
-
-**Result:**  
-System successfully detected storage and installation proceeded.
-
----
-
-### 🔹 Network Interface Identification
-
-- Used plug/unplug method to identify active interfaces  
-- Observed interface status changes (UP/DOWN) on console  
-
-**Fix:**  
-- Correctly mapped LAN and WAN interfaces  
-- Ignored iLO port (not part of OS networking)
-
----
-
-### 🔹 Fixing DHCP Issue
-
-- Verified DHCP server configuration  
-- Ensured DHCP was enabled on correct LAN interface  
-
-**Fix:**  
-- Reassigned correct LAN interface  
-- Restarted DHCP service  
-
-**Result:**  
-Client system successfully received IP address.
-
----
-
-### 🔹 Resolving WebGUI Access Issue
-
-- Verified network connectivity (ping working)  
-- Rechecked interface assignments and DHCP  
-
-At this point, I suspected a configuration issue but could not find the exact cause.
-
-**Final Fix:**  
-- Restarted the pfSense system  
-- Ran `ipconfig /release` and `/renew` on the client system  
-
-**Result:**  
-WebGUI became accessible and system started working as expected.
-
----
-
-### 🔹 Improving USB Boot Stability
-
-- Identified unstable behavior during boot  
-- Traced issue back to faulty USB cable  
-
-**Fix:**  
-- Replaced USB-to-SATA adapter  
-
-**Result:**  
-System boot became consistent and stable.
--->
-## ⚠️ Challenges & Solutions
-
-During this setup, I faced multiple issues while working with both IBM and HP servers. Each problem required a different approach to troubleshoot and resolve.
-
----
-
-### 🔹 1. DB / Session Failure (IBM Server)
-
-- System dropped into debugger (`DB>`) during boot  
-- Console showed repeated session failures  
-
-**Cause:**  
-Faulty USB-to-SATA adapter cable  
+Unstable USB-to-SATA adapter and unreliable external storage setup.
 
 **Solution:**  
-Replaced the cable  
+- Replaced faulty USB adapter  
+- Ensured stable connection  
 
 **Result:**  
-System became stable and booted properly  
-
----
-
-### 🔹 2. PCI Memory Allocation Error (IBM Server)
-
-- Error: `failed to allocate initial prefetch window`  
-- Console output broken  
-
-**Observation:**  
-WebGUI was still accessible  
-
-**Cause:**  
-Hardware compatibility issue with older IBM firmware  
-
-**Solution:**  
-After multiple attempts, shifted setup to HP server  
-
----
-
-### 🔹 3. Storage Not Detected (HP Server)
-
-- No disk detected during installation  
-
-**Cause:**  
-Damaged SAS HDD  
-
-**Solution:**  
-Used internal motherboard USB port with external HDD  
-
-**Result:**  
-Installation proceeded successfully  
-
----
-
-### 🔹 4. Network Interface Confusion
-
-- Multiple interfaces (igb0, igb1, etc.)  
-- Wrong LAN/WAN assignment  
-
-**Solution:**  
-Used plug/unplug method to identify interfaces  
-
-**Result:**  
-Correct mapping achieved  
-
----
-
-### 🔹 5. DHCP Issue
-
-- Client received 169.x.x.x IP  
-
-**Cause:**  
-Incorrect LAN interface assignment  
-
-**Solution:**  
-Reassigned LAN and enabled DHCP properly  
-
-**Result:**  
-Client received valid IP  
-
----
-
-### 🔹 6. WebGUI Not Loading
-
-- Ping working but WebGUI not accessible  
-
-**Solution:**  
-Restarted pfSense and renewed IP on client  
-
-**Result:**  
-WebGUI started working  
-
----
-
-### 🔹 7. USB Boot Instability
-
-- System dropped into DB during boot  
-
-**Cause:**  
-Faulty USB adapter  
-
-**Solution:**  
-Replaced cable  
-
-**Result:**  
-Stable boot achieved  
+- Boot process became consistent  
+- System stability improved significantly  
 
 ## 📸 Hardware Workaround
 
-![Hardware Setup](images/hardware-setup-internal-usb.png)
+![Hardware Setup](images/hardware-setup-internal-usb.jpg)
 
 During installation on the HP ProLiant server, I faced a storage issue where the internal SAS HDD was not detected due to physical damage.
 
